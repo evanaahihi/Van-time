@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bảng chấm công</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#e3e6eb;--ac:#2563eb;--ok:#16a34a;--ot:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--tx:#eceef2;--mu:#98a2b3;--bd:#2e323a;--ac:#6b9bff;--ok:#4ade80;--ot:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1d2026;--tx:#eceef2;--mu:#98a2b3;--bd:#2e323a;--ac:#6b9bff;--ok:#4ade80;--ot:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:22px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input{width:100%;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.k{font-size:12px;color:var(--mu)}.v{font-size:20px;font-weight:650}.big{color:var(--ok);font-size:24px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mu);font-weight:600}td input{width:105px}.sun{color:var(--mu)}.ot{color:var(--ot)}
+</style></head><body><main>
+<h1>Bảng chấm công &amp; tính lương</h1>
+<div class="card"><div class="grid">
+<div><label>Tháng</label><input type="month" id="month"></div>
+<div><label>Lương tháng (₫)</label><input type="number" id="salary" min="0" step="100000"></div>
+<div><label>Số công chuẩn / tháng</label><input type="number" id="days" min="1" step="0.5"></div>
+<div><label>Giờ chuẩn / công</label><input type="number" id="std" min="1" step="0.5"></div>
+<div><label>Nghỉ trưa (phút)</label><input type="number" id="brk" min="0" step="15"></div>
+<div><label>Hệ số sau 18h00</label><input type="number" id="mult" min="1" step="0.1"></div>
+<div><label>Giờ bắt đầu mặc định</label><input type="time" id="ds"></div>
+<div><label>Giờ kết thúc mặc định</label><input type="time" id="de"></div>
+<div><label>Thưởng chuyên cần (₫)</label><input type="number" id="att" min="0" step="50000"></div>
+<div><label>Thưởng hiệu suất (₫)</label><input type="number" id="perf" min="0" step="50000"></div>
+<div><label>Hỗ trợ xăng xe (₫)</label><input type="number" id="fuel" min="0" step="50000"></div>
+<div><label>Hỗ trợ máy tính (₫)</label><input type="number" id="pc" min="0" step="50000"></div>
+<div><label>Hỗ trợ găng tay (₫)</label><input type="number" id="glove" min="0" step="10000"></div>
+<div><label>Bảo hiểm phải đóng (%)</label><input type="number" id="insR" min="0" step="0.5"></div>
+<div><label>Lương đóng bảo hiểm (₫, 0 = lương tháng)</label><input type="number" id="insB" min="0" step="100000"></div>
+</div>
+<div class="row"><button class="p" id="fill">Điền mặc định T2–T7</button><button id="fillall">Điền cả Chủ nhật</button><button id="clear">Xóa tháng này</button></div></div>
+<div class="card"><div class="grid">
+<div><div class="k">Ngày đi làm</div><div class="v" id="sDays">0</div></div>
+<div><div class="k">Số công</div><div class="v" id="sCong">0</div></div>
+<div><div class="k">Giờ làm thêm (sau 18h00)</div><div class="v ot" id="sOt">0</div></div>
+<div><div class="k">Lương theo công</div><div class="v" id="sBase">0</div></div>
+<div><div class="k">Tiền làm thêm</div><div class="v" id="sOtPay">0</div></div>
+<div><div class="k">Thưởng (chuyên cần + hiệu suất)</div><div class="v" id="sBonus">0</div></div>
+<div><div class="k">Hỗ trợ (xăng, máy tính, găng tay)</div><div class="v" id="sAllow">0</div></div>
+<div><div class="k">Trừ bảo hiểm</div><div class="v ot" id="sIns">0</div></div>
+<div><div class="k">Thực nhận</div><div class="v big" id="sTotal">0</div></div>
+</div></div>
+<div class="card wrap"><table><thead><tr><th>Ngày</th><th>Bắt đầu</th><th>Kết thúc</th><th>Giờ thường</th><th>Giờ sau 18h</th><th>Công</th><th>Tiền (₫)</th></tr></thead><tbody id="body"></tbody></table></div>
+<p class="k">Dữ liệu lưu trong trình duyệt của bạn. Để trống giờ = ngày nghỉ. Công = giờ thường ÷ giờ chuẩn (tối đa 1). Đơn giá giờ = lương ÷ số công chuẩn ÷ giờ chuẩn.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='chamcong-v1';
+let S={salary:10000000,days:26,std:9,brk:60,mult:1.5,ds:'08:00',de:'18:00',month:'2026-12',att:0,perf:0,fuel:0,pc:0,glove:0,insR:10.5,insB:0},D={};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r){S=Object.assign(S,r.S);D=r.D||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,D}))}catch(e){}};
+const F=['month','salary','days','std','brk','mult','ds','de','att','perf','fuel','pc','glove','insR','insB'];
+F.forEach(f=>{$(f).value=S[f];$(f).addEventListener('input',()=>{S[f]=$(f).type==='number'?+$(f).value:$(f).value;save();render(f==='month')})});
+const tm=s=>{const[a,b]=s.split(':');return +a*60+ +b},fm=n=>Math.round(n).toLocaleString('vi-VN'),h2=n=>(Math.round(n*100)/100).toString();
+function calc(s,e){if(!s||!e)return null;const a=tm(s),b=tm(e);if(b<=a)return null;const cut=Math.min(b,1080);
+ const nor=Math.max(0,cut-a-(cut-a>S.brk?S.brk:0))/60,ot=Math.max(0,b-Math.max(a,1080))/60;return{nor,ot}}
+function fillMonth(sun){const[y,m]=S.month.split('-').map(Number),n=new Date(y,m,0).getDate();
+ for(let d=1;d<=n;d++){const dt=new Date(y,m-1,d),k=S.month+'-'+String(d).padStart(2,'0');if(dt.getDay()===0&&!sun)continue;D[k]=[S.ds,S.de]}save();render()}
+$('fill').onclick=()=>fillMonth(false);$('fillall').onclick=()=>fillMonth(true);
+$('clear').onclick=()=>{Object.keys(D).forEach(k=>{if(k.startsWith(S.month))delete D[k]});save();render()};
+const WD=['CN','T2','T3','T4','T5','T6','T7'];
+function render(){if(!S.month)return;const[y,m]=S.month.split('-').map(Number),n=new Date(y,m,0).getDate();
+ const rate=S.salary/S.days/S.std;let wd=0,cong=0,ot=0,base=0,otp=0,html='';
+ for(let d=1;d<=n;d++){const dt=new Date(y,m-1,d),k=S.month+'-'+String(d).padStart(2,'0'),v=D[k]||['',''],c=calc(v[0],v[1]);
+  let a='',b='',cg='',p='',no='',op='';
+  if(c){wd++;const g=Math.min(1,c.nor/S.std);cong+=g;ot+=c.ot;const bp=g*S.salary/S.days,tp=c.ot*rate*S.mult;base+=bp;otp+=tp;
+   a=h2(c.nor);b=c.ot?h2(c.ot):'–';cg=h2(g);p=fm(bp+tp)}else{a=b=cg=p='–'}
+  html+=`<tr class="${dt.getDay()===0?'sun':''}"><td>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')} ${WD[dt.getDay()]}</td><td><input type="time" data-k="${k}" data-i="0" value="${v[0]}"></td><td><input type="time" data-k="${k}" data-i="1" value="${v[1]}"></td><td>${a}</td><td class="ot">${b}</td><td>${cg}</td><td>${p}</td></tr>`}
+ $('body').innerHTML=html;
+ $('sDays').textContent=wd;$('sCong').textContent=h2(cong)+' / '+S.days;$('sOt').textContent=h2(ot)+' giờ';
+ const bonus=(S.att||0)+(S.perf||0),allow=(S.fuel||0)+(S.pc||0)+(S.glove||0),ins=(S.insB||S.salary)*(S.insR||0)/100;
+ $('sBase').textContent=fm(base)+' ₫';$('sOtPay').textContent=fm(otp)+' ₫';$('sBonus').textContent=fm(bonus)+' ₫';$('sAllow').textContent=fm(allow)+' ₫';$('sIns').textContent='-'+fm(ins)+' ₫';$('sTotal').textContent=fm(base+otp+bonus+allow-ins)+' ₫'}
+$('body').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;const v=D[t.dataset.k]||['',''];v[+t.dataset.i]=t.value;D[t.dataset.k]=v;save();render()});
+if(!Object.keys(D).some(k=>k.startsWith(S.month)))fillMonth(false);else render();
+</script></body></html>
